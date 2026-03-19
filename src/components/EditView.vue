@@ -1,0 +1,257 @@
+<script setup>
+
+import {ref} from "vue";
+import {MetaField} from "../classes/MetaField.js";
+
+const obj = new MetaField(["text", "number", "textarea", "radio", "checkbox", "select", "fieldset"]);
+obj.addAttribute("id", "");
+obj.addAttribute("class", "");
+obj.addAttribute("action", "");
+obj.addAttribute("method", "get");
+
+
+const fieldTypes = obj.getFieldTypes();
+const selectedType = ref(fieldTypes[0]);
+
+/*
+Можно отдельно сделать класс или функцию для создания филдсета,
+в который будем помещать узлы с полями
+ */
+
+function addField(type) {
+  const field = new MetaField();
+
+  switch (type) {
+    case "text": {
+      field.addAttribute("type", "text");
+      field.addAttribute("name", "text-field");
+
+      break;
+    }
+    case "number": {
+      field.addAttribute("type", "number");
+      field.addAttribute("name", "number-field");
+      field.addAttribute("min", "0");
+      field.addAttribute("max", "100");
+      field.addAttribute("step", "0.5");
+      break;
+    }
+    case "textarea": {
+      field.addAttribute("type", "textarea");
+      field.addAttribute("name", "textarea-field");
+      break;
+    }
+    case "radio": {
+      field.addAttribute("type", "radio");
+      field.addAttribute("name", "radio-field");
+      break;
+    }
+    case "checkbox": {
+      field.addAttribute("type", "checkbox");
+      field.addAttribute("name", "checkbox-field");
+      break;
+    }
+    case "select": {
+      field.addAttribute("type", "select");
+      field.addAttribute("name", "select-field");
+
+      field.setFieldTypes(["option"]);
+
+      break;
+    }
+    case "fieldset": {
+      field.addAttribute("type", "fieldset");
+      field.addAttribute("name", "fieldset");
+
+      field.setFieldTypes(fieldTypes);
+      break;
+    }
+    default: {
+      throw new Error("INCORRECT FIELD TYPE!");
+    }
+  }
+  obj.addDynamicField(field);
+}
+
+// Test field
+const field1 = new MetaField(fieldTypes);
+field1.addAttribute("type", "text");
+field1.addAttribute("name", "field1");
+obj.addDynamicField(field1);
+
+</script>
+
+<template>
+  <!--  1. Список атрибутов (attr list)-->
+  <!--  2. Список динамических полей (dynamic field list)-->
+  <!--  3. Кнопки в редакторе (control btns)-->
+
+
+  <div class="field-wrapper">
+    <!-- Список аттрибутов   -->
+    <fieldset class="attr-list">
+      <legend class="attr-list-legend">Список атрибутов</legend>
+      <fieldset v-for="item in obj.getAttributes()" class="field">
+        <legend>{{ item.name }}</legend>
+        <input
+            :value="item.value"
+            @input="e => item.value = e.target.value"
+        />
+      </fieldset>
+    </fieldset>
+
+    <!--Список динамических полей-->
+    <fieldset class="df-list">
+      <legend class="df-list-legend">Список Динамических полей</legend>
+      <fieldset v-for="item in obj.getDynamicFields()" class="field field--dynamic">
+        <button class="field-tag">{{ item.name || item.type }}</button>
+      </fieldset>
+
+      <fieldset
+          v-if="fieldTypes.length > 0"
+          class="field field-types-wrapper"
+      >
+        <legend>Типы полей</legend>
+        <div class="field-types-row">
+          <select class="field-types-select" v-model="selectedType">
+            <option v-for="type in fieldTypes" :key="type" :value="type">
+              {{ type }}
+            </option>
+          </select>
+          <div class="controls">
+            <button class="btn-add" v-if="fieldTypes" @click="addField(selectedType)">+</button>
+          </div>
+        </div>
+      </fieldset>
+    </fieldset>
+
+  </div>
+</template>
+
+<style scoped>
+
+.field-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  font-family: 'DM Mono', monospace;
+
+}
+
+.field {
+  border: 1px solid #2a2d3a;
+  border-radius: 6px;
+  padding: 12px 10px;
+  margin: 0;
+  background: #13151f;
+}
+
+.attr-list {
+  border: 1px solid cadetblue;
+}
+
+.attr-list-legend, .df-list-legend {
+  color: darkslateblue;
+}
+
+.df-list {
+  border: 1px solid cadetblue;
+}
+
+legend {
+  font-size: 11px;
+  font-weight: 500;
+  color: #4f6ef7;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0 6px;
+  margin-left: -4px;
+}
+
+.field input {
+  width: 100%;
+  background: transparent;
+  border: 1px solid #3e3e3e;
+  outline: none;
+  color: #dce1f5;
+  font-size: 13px;
+  padding: 2px 3px;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+
+.field input::placeholder {
+  color: #3d4258;
+}
+
+.field--dynamic {
+  padding: 6px 10px;
+}
+
+.field-tag {
+  background: #1e2235;
+  border: 1px solid #2e3350;
+  border-radius: 4px;
+  color: #8b97cc;
+  font-size: 12px;
+  padding: 3px 10px;
+}
+
+.field-tag:hover {
+  background: #252b45;
+  color: #dce1f5;
+}
+
+/* Field types section */
+.field-types-wrapper {
+  margin-top: 6px;
+}
+
+.field-types-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.field-types-select {
+  flex: 1;
+  background: #1a1d2e;
+  border: 1px solid #2a2d3a;
+  border-radius: 5px;
+  color: #dce1f5;
+  font-size: 12px;
+  padding: 5px 8px;
+  outline: none;
+  cursor: pointer;
+  padding-right: 28px;
+}
+
+.field-types-select option {
+  background: #1a1d2e;
+  color: #dce1f5;
+}
+
+/* ── Add button ── */
+.btn-add {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid #4f6ef7;
+  background: transparent;
+  color: #4f6ef7;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-add:hover {
+  background: #4f6ef7;
+  color: #fff;
+}
+</style>
