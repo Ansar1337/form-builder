@@ -3,14 +3,9 @@
 import {ref} from "vue";
 import {MetaField} from "../classes/MetaField.js";
 
-const obj = new MetaField(["text", "number", "textarea", "radio", "checkbox", "select", "fieldset"]);
-obj.addAttribute("id", "");
-obj.addAttribute("class", "");
-obj.addAttribute("action", "");
-obj.addAttribute("method", "get");
+const obj = defineModel();
 
-
-const fieldTypes = obj.getFieldTypes();
+const fieldTypes = obj.value.getFieldTypes();
 const selectedType = ref(fieldTypes[0]);
 
 /*
@@ -70,14 +65,8 @@ function addField(type) {
       throw new Error("INCORRECT FIELD TYPE!");
     }
   }
-  obj.addDynamicField(field);
+  obj.value.addDynamicField(field);
 }
-
-// Test field
-const field1 = new MetaField(fieldTypes);
-field1.addAttribute("type", "text");
-field1.addAttribute("name", "field1");
-obj.addDynamicField(field1);
 
 </script>
 
