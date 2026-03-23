@@ -10,14 +10,15 @@ obj.addAttribute("action", "");
 obj.addAttribute("method", "get");
 
 // Test field
-const field1 = new MetaField(["number","radio", "text"]);
+const field1 = new MetaField(["number", "radio", "text"]);
+field1.addAttribute("id", "000");
 field1.addAttribute("type", "text");
 obj.addDynamicField(field1);
 </script>
 
 <template>
   <router-view v-model="obj"/>
-<!--  <EditView v-model="obj"/>-->
+  <!--  <EditView v-model="obj"/>-->
 </template>
 
 <style scoped>
