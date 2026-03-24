@@ -1,6 +1,8 @@
 import {ref} from "vue";
+import { v4 as uuidv4 } from 'uuid';
 
 export class MetaField {
+    id;
     attributes = ref([]);
     name = ref("");
     type = ref("");
@@ -61,6 +63,10 @@ export class MetaField {
 
     getFieldTypes() {
         return this.#fieldTypes.value;
+    }
+
+    getFieldById(id) {
+        return this.#dynamicFields.value[id];
     }
 
     setFieldTypes(fieldTypes) {
