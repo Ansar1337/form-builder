@@ -5,6 +5,11 @@ export default [
     {
         path: '/',
         name: 'Edit View',
-        component: EditView
+        component: () => import('../components/EditView.vue')
     },
+    {
+        path: '/:pathMatch(.*)*',
+        name: 'Field View',
+        component: () => import('../components/EditView.vue')
+    }
 ];

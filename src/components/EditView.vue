@@ -1,12 +1,45 @@
 <script setup>
 
-import {ref} from "vue";
+import {computed, ref, watch} from "vue";
 import {MetaField} from "../classes/MetaField.js";
+import {useRoute} from "vue-router";
+import router from "../router/router.js";
 
 const obj = defineModel();
 
-const fieldTypes = obj.value.getFieldTypes();
-const selectedType = ref(fieldTypes[0]);
+const fieldTypes = ref();
+const selectedType = ref();
+const fields = ref();
+const attributes = ref();
+
+const route = useRoute();
+const objAddressSegments = ref();
+const currentObj = ref();
+watch(
+    () => route.params.pathMatch,
+    (newPath) => {
+      objAddressSegments.value = newPath ?? [];
+      let treeNode = obj.value;
+      for (let i = 0; i < objAddressSegments.value.length; i++) {
+        treeNode = treeNode.getFieldById(objAddressSegments.value[i]);
+      }
+      fieldTypes.value = treeNode.getFieldTypes();
+      selectedType.value = fieldTypes.value[0];
+      fields.value = treeNode.getDynamicFields();
+      attributes.value = treeNode.getAttributes();
+      currentObj.value = treeNode;
+    },
+    { immediate: true }
+);
+
+
+function navigateToNextField(id) {
+  router.push({
+    name: 'Field View', params: {
+      pathMatch: [...objAddressSegments.value, id]
+    }
+  });
+}
 
 /*
 Можно отдельно сделать класс или функцию для создания филдсета,
@@ -14,7 +47,7 @@ const selectedType = ref(fieldTypes[0]);
  */
 
 function addField(type) {
-  const field = new MetaField();
+  const field = new MetaField([]);
 
   switch (type) {
     case "text": {
@@ -75,12 +108,11 @@ function addField(type) {
   <!--  2. Список динамических полей (dynamic field list)-->
   <!--  3. Кнопки в редакторе (control btns)-->
 
-
   <div class="field-wrapper">
     <!-- Список аттрибутов   -->
     <fieldset class="attr-list">
       <legend class="attr-list-legend">Список атрибутов</legend>
-      <fieldset v-for="item in obj.getAttributes()" class="field">
+      <fieldset v-for="item in attributes" class="field">
         <legend>{{ item.name }}</legend>
         <input
             :value="item.value"
@@ -89,11 +121,21 @@ function addField(type) {
       </fieldset>
     </fieldset>
 
+    <!--Опциональный рендеринг, то есть v-if
+    Условие: вложенность адресной строки. Например: /0 или /0/1/2 (ссылочность) и так далее
+    Опциональная верстка включает в себя:
+    1. Кнопки: Ok, Apply, Cancel. ВСЕГДА
+    2. Редактируемые атрибуты у конктретного поля: name, type, и так далее-->
+
+
     <!--Список динамических полей-->
     <fieldset class="df-list">
       <legend class="df-list-legend">Список Динамических полей</legend>
-      <fieldset v-for="item in obj.getDynamicFields()" class="field field--dynamic">
-        <button class="field-tag">{{ item.name || item.type }}</button>
+      <fieldset v-for="(item, key) in fields" class="field field--dynamic">
+        <button class="field-tag"
+                @click="navigateToNextField(key)">
+          {{ item.name || item.type }}
+        </button>
       </fieldset>
 
       <fieldset
