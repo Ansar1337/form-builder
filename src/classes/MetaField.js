@@ -1,16 +1,16 @@
 export class MetaField {
     id;
-    attributes = [];
+    attributes = {};
     name = "";
     type = "";
-    #fieldTypes = [];
-    #dynamicFields = [];
+    fieldTypes = [];
+    dynamicFields = [];
 
     // сделать fieldSet для группировки полей и их создания
 
     // Methods for attributes
     constructor(fieldTypes = []) {
-        this.#fieldTypes = fieldTypes;
+        this.fieldTypes = fieldTypes;
     }
 
     addAttribute(name = "", value = "") {
@@ -25,49 +25,53 @@ export class MetaField {
             }
         }
 
-        this.attributes.push({name, value});
+         this.attributes[name] = value;
     }
 
     getAttributes() {
         return this.attributes;
     }
 
+    getAttributeByName(name) {
+        return this.attributes.find(el => el === name);
+    }
+
     // Methods for dynamicFields
     addDynamicField(field = new MetaField()) {
-        this.#dynamicFields.push(field);
+        this.dynamicFields.push(field);
         return field;
     }
 
     removeDynamicField(index) {
-        this.#dynamicFields.splice(index, 1);
+        this.dynamicFields.splice(index, 1);
     }
 
     getDynamicField(index) {
-        return this.#dynamicFields[index];
+        return this.dynamicFields[index];
     }
 
     swapDynamicFields(fieldOldIndex, fieldNewIndex) {
-        if (this.#dynamicFields[fieldOldIndex] && this.#dynamicFields[fieldNewIndex]) {
-            const oldValue = this.#dynamicFields.splice(fieldOldIndex, 1)[0];
+        if (this.dynamicFields[fieldOldIndex] && this.dynamicFields[fieldNewIndex]) {
+            const oldValue = this.dynamicFields.splice(fieldOldIndex, 1)[0];
 
-            this.#dynamicFields.splice(fieldNewIndex, 0, oldValue);
+            this.dynamicFields.splice(fieldNewIndex, 0, oldValue);
         }
     }
 
 
     getDynamicFields() {
-        return this.#dynamicFields;
+        return this.dynamicFields;
     }
 
     getFieldTypes() {
-        return this.#fieldTypes;
+        return this.fieldTypes;
     }
 
     getFieldById(id) {
-        return this.#dynamicFields[id];
+        return this.dynamicFields[id];
     }
 
     setFieldTypes(fieldTypes) {
-        this.#fieldTypes = fieldTypes;
+        this.fieldTypes = fieldTypes;
     }
 }

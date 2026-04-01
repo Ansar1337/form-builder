@@ -15,11 +15,13 @@ const attributes = ref();
 const route = useRoute();
 const objAddressSegments = ref();
 const currentObj = ref();
+
+let treeNode;
 watch(
     () => route.params.pathMatch,
     (newPath) => {
       objAddressSegments.value = newPath ?? [];
-      let treeNode = obj.value;
+      treeNode = obj.value;
       for (let i = 0; i < objAddressSegments.value.length; i++) {
         treeNode = treeNode.getFieldById(objAddressSegments.value[i]);
       }
@@ -29,7 +31,7 @@ watch(
       attributes.value = treeNode.getAttributes();
       currentObj.value = treeNode;
     },
-    { immediate: true }
+    {immediate: true}
 );
 
 
@@ -47,12 +49,13 @@ function navigateToNextField(id) {
  */
 
 function addField(type) {
-  const field = new MetaField([]);
+  const field = new MetaField();
 
   switch (type) {
     case "text": {
       field.addAttribute("type", "text");
       field.addAttribute("name", "text-field");
+      field.addAttribute("placeholder", "");
 
       break;
     }
@@ -91,19 +94,20 @@ function addField(type) {
       field.addAttribute("type", "fieldset");
       field.addAttribute("name", "fieldset");
 
-      field.setFieldTypes(fieldTypes);
+      field.setFieldTypes(["text", "number", "textarea", "radio", "checkbox", "select", "fieldset"]);
       break;
     }
     default: {
       throw new Error("INCORRECT FIELD TYPE!");
     }
   }
-  obj.value.addDynamicField(field);
+  currentObj.value.addDynamicField(field);
 }
 
 </script>
 
 <template>
+<!--  {{currentObj}}-->
   <!--  1. Список атрибутов (attr list)-->
   <!--  2. Список динамических полей (dynamic field list)-->
   <!--  3. Кнопки в редакторе (control btns)-->
@@ -112,11 +116,11 @@ function addField(type) {
     <!-- Список аттрибутов   -->
     <fieldset class="attr-list">
       <legend class="attr-list-legend">Список атрибутов</legend>
-      <fieldset v-for="item in attributes" class="field">
-        <legend>{{ item.name }}</legend>
+      <fieldset v-for="(value, name) in attributes" class="field">
+        <legend>{{ name }}</legend>
         <input
-            :value="item.value"
-            @input="e => item.value = e.target.value"
+            :value="value"
+            @input="e => value = e.target.value"
         />
       </fieldset>
     </fieldset>
@@ -129,7 +133,7 @@ function addField(type) {
 
 
     <!--Список динамических полей-->
-    <fieldset class="df-list">
+    <fieldset v-if="fieldTypes.length > 0" class="df-list">
       <legend class="df-list-legend">Список Динамических полей</legend>
       <fieldset v-for="(item, key) in fields" class="field field--dynamic">
         <button class="field-tag"
@@ -156,7 +160,13 @@ function addField(type) {
       </fieldset>
     </fieldset>
 
+    <div v-if="objAddressSegments.length > 0" class="field-actions">
+      <button @click="router.back()">Go Back</button>
+    </div>
+
   </div>
+
+
 </template>
 
 <style scoped>
