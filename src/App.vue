@@ -80,10 +80,21 @@ field6.addAttribute("value", "");
 field6.addAttribute("placeholder", "placeholder");
 fieldSet2.addDynamicField(field6);
 
+// Options
 const option1 = new MetaField();
-option1.addAttribute("name", "select-field");
+option1.addAttribute("id", "id_0");
+option1.addAttribute("type", "option");
+option1.addAttribute("name", "option-1");
+option1.addAttribute("value", "111");
+
+const option2 = new MetaField();
+option1.addAttribute("id", "id_1");
+option1.addAttribute("type", "option");
+option1.addAttribute("name", "option-2");
+option1.addAttribute("value", "222");
 
 field6.addDynamicField(option1);
+field6.addDynamicField(option2);
 
 </script>
 
