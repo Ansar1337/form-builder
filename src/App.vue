@@ -3,6 +3,7 @@
 import EditView from "./components/EditView.vue";
 import {MetaField} from "./classes/MetaField.js";
 import RenderView from "./components/RenderView.vue";
+import {ref} from "vue";
 
 const obj = new MetaField(["text", "number", "textarea", "radio", "checkbox", "select", "fieldset"]);
 obj.addAttribute("id", "id_123");
@@ -72,12 +73,10 @@ field5.addAttribute("placeholder", "placeholder");
 fieldSet2.addDynamicField(field5);
 
 // Field6 (select)
-const field6 = new MetaField();
+const field6 = new MetaField(["option"]);
 field6.addAttribute("id", "id_005");
 field6.addAttribute("type", "select");
 field6.addAttribute("name", "select-field");
-field6.addAttribute("value", "");
-field6.addAttribute("placeholder", "placeholder");
 fieldSet2.addDynamicField(field6);
 
 // Options
@@ -88,20 +87,24 @@ option1.addAttribute("name", "option-1");
 option1.addAttribute("value", "111");
 
 const option2 = new MetaField();
-option1.addAttribute("id", "id_1");
-option1.addAttribute("type", "option");
-option1.addAttribute("name", "option-2");
-option1.addAttribute("value", "222");
+option2.addAttribute("id", "id_1");
+option2.addAttribute("type", "option");
+option2.addAttribute("name", "option-2");
+option2.addAttribute("selected", "true");
+option2.addAttribute("value", "222");
 
 field6.addDynamicField(option1);
 field6.addDynamicField(option2);
 
+const reactiveObj = ref(obj);
+
+console.log(field6);
 </script>
 
 <template>
   <div class="container">
-    <router-view v-model="obj"/>
-    <RenderView :obj="obj"/>
+    <router-view v-model="reactiveObj"/>
+    <RenderView :obj="reactiveObj"/>
   </div>
 
   <!--  <EditView v-model="obj"/>-->

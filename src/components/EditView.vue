@@ -107,22 +107,24 @@ function addField(type) {
 </script>
 
 <template>
-<!--  {{currentObj}}-->
+  <!--  {{currentObj}}-->
   <!--  1. Список атрибутов (attr list)-->
   <!--  2. Список динамических полей (dynamic field list)-->
   <!--  3. Кнопки в редакторе (control btns)-->
-
   <div class="field-wrapper">
     <!-- Список аттрибутов   -->
+
     <fieldset class="attr-list">
       <legend class="attr-list-legend">Список атрибутов</legend>
-      <fieldset v-for="(value, name) in attributes" class="field">
-        <legend>{{ name }}</legend>
-        <input
-            :value="value"
-            @input="e => value = e.target.value"
-        />
-      </fieldset>
+      <template v-for="(value, key) in attributes">
+        <fieldset v-if="key!=='type'" class="field">
+          <legend>{{ key }}</legend>
+          <input
+              :value="value"
+              @input="e => attributes[key] = e.target.value"
+          />
+        </fieldset>
+      </template>
     </fieldset>
 
     <!--Опциональный рендеринг, то есть v-if
@@ -133,7 +135,9 @@ function addField(type) {
 
 
     <!--Список динамических полей-->
+
     <fieldset v-if="fieldTypes.length > 0" class="df-list">
+      {{fieldTypes}}
       <legend class="df-list-legend">Список Динамических полей</legend>
       <fieldset v-for="(item, key) in fields" class="field field--dynamic">
         <button class="field-tag"

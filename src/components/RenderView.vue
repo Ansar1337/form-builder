@@ -1,10 +1,7 @@
 <script setup>
 import FieldNode from "./FieldNode.vue";
 
-const props = defineProps(["obj"]);
-/*obj - Древовидная структура*/
-// const obj = props.obj;
-// const fields = obj.getDynamicFields();
+defineProps(["obj"]);
 </script>
 
 <template>
