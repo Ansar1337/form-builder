@@ -1,8 +1,6 @@
 export class MetaField {
     id;
     attributes = {};
-    name = "";
-    type = "";
     fieldTypes = [];
     dynamicFields = [];
 
@@ -14,22 +12,19 @@ export class MetaField {
     }
 
     addAttribute(name = "", value = "") {
-        switch (name) {
-            case "name": {
-                this.name = value;
-                break;
-            }
-            case "type": {
-                this.type = value;
-                break;
-            }
-        }
-
-         this.attributes[name] = value;
+        this.attributes[name] = value;
     }
 
     getAttributes() {
         return this.attributes;
+    }
+
+    get name() {
+        return this.attributes.name ?? '';
+    }
+
+    get type() {
+        return this.attributes.type ?? '';
     }
 
     getAttributeByName(name) {
