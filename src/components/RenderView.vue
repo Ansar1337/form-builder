@@ -1,12 +1,23 @@
 <script setup>
 import FieldNode from "./FieldNode.vue";
+import {onMounted, ref, useTemplateRef, watch} from "vue";
 
 defineProps(["obj"]);
+
+const html = ref();
+
+onMounted(()=>{
+  watch(()=>html.value.children, ()=>{
+    alert('!!!');
+  });
+});
+
 </script>
 
 <template>
-  <div class="render-attr">
-     <FieldNode :field="obj" />
+  {{html?.innerHTML}}
+  <div class="render-attr" ref="html">
+    <FieldNode :field="obj"/>
   </div>
 </template>
 

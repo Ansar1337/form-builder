@@ -102,6 +102,10 @@ console.log(field6);
 </script>
 
 <template>
+<!--1. Кнопка для удаления полей в редакторе
+    2. Методы для экспорта/импорта файла в формате JSON-->
+
+
   <div class="container">
     <router-view v-model="reactiveObj"/>
     <RenderView :obj="reactiveObj"/>

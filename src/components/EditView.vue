@@ -137,13 +137,14 @@ function addField(type) {
     <!--Список динамических полей-->
 
     <fieldset v-if="fieldTypes.length > 0" class="df-list">
-      {{fieldTypes}}
+      {{ fieldTypes }}
       <legend class="df-list-legend">Список Динамических полей</legend>
-      <fieldset v-for="(item, key) in fields" class="field field--dynamic">
+      <fieldset v-for="(item, key) in fields" :key="key" class="field field--dynamic">
         <button class="field-tag"
                 @click="navigateToNextField(key)">
           {{ item.name || item.type }}
         </button>
+        <button class="del-btn" @click="currentObj.removeDynamicField(key)"></button>
       </fieldset>
 
       <fieldset
@@ -232,9 +233,14 @@ legend {
 
 .field--dynamic {
   padding: 6px 10px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  /*padding: 6px 10px;*/
 }
 
 .field-tag {
+  flex: 1;
   background: #1e2235;
   border: 1px solid #2e3350;
   border-radius: 4px;
@@ -278,8 +284,8 @@ legend {
   color: #dce1f5;
 }
 
-/* ── Add button ── */
-.btn-add {
+/* ── Buttons ── */
+.btn-add, .del-btn {
   width: 28px;
   height: 28px;
   border-radius: 5px;
@@ -293,6 +299,12 @@ legend {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.del-btn {
+  background-image: url(/trash-bin.svg);
+  background-repeat: no-repeat;
+  background-position: center;
 }
 
 .btn-add:hover {
