@@ -53,7 +53,6 @@ export class MetaField {
         }
     }
 
-
     getDynamicFields() {
         return this.dynamicFields;
     }
@@ -68,5 +67,21 @@ export class MetaField {
 
     setFieldTypes(fieldTypes) {
         this.fieldTypes = fieldTypes;
+    }
+
+    toJSON() {
+        return {
+            name: this.name,
+            type: this.type,
+            attributes: this.attributes,
+            fields: this.getDynamicFields().map(f => f.toJSON())
+        };
+    }
+
+    fromJSON(data) {
+        const field = new MetaField();
+        field.attributes = data.attributes ?? {};
+        field.dynamicFields = (data.fields ?? []).map(f => MetaField.fromJSON(f));
+        return field;
     }
 }
