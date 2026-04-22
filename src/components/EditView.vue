@@ -4,6 +4,7 @@ import {computed, ref, watch} from "vue";
 import {MetaField} from "../classes/MetaField.js";
 import {useRoute} from "vue-router";
 import router from "../router/router.js";
+import {download, exportJSON, importJSON} from "../helpers/fileManager.js";
 
 const obj = defineModel();
 
@@ -18,10 +19,10 @@ const currentObj = ref();
 
 let treeNode;
 watch(
-    () => route.params.pathMatch,
-    (newPath) => {
+    [() => route.params.pathMatch, obj],
+    ([newPath, newObj]) => {
       objAddressSegments.value = newPath ?? [];
-      treeNode = obj.value;
+      treeNode = newObj;
       for (let i = 0; i < objAddressSegments.value.length; i++) {
         treeNode = treeNode.getFieldById(objAddressSegments.value[i]);
       }
@@ -107,7 +108,8 @@ function addField(type) {
 </script>
 
 <template>
-  <!--  {{currentObj}}-->
+<!--  {{ obj }}-->
+<!--      {{currentObj}}-->
   <!--  1. Список атрибутов (attr list)-->
   <!--  2. Список динамических полей (dynamic field list)-->
   <!--  3. Кнопки в редакторе (control btns)-->

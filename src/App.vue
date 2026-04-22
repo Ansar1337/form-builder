@@ -4,6 +4,8 @@ import EditView from "./components/EditView.vue";
 import {MetaField} from "./classes/MetaField.js";
 import RenderView from "./components/RenderView.vue";
 import {ref} from "vue";
+import {exportJSON, importJSON} from "./helpers/fileManager.js";
+import Task from "./components/task.vue";
 
 const obj = new MetaField(["text", "number", "textarea", "radio", "checkbox", "select", "fieldset"]);
 obj.addAttribute("id", "id_123");
@@ -99,15 +101,32 @@ field6.addDynamicField(option2);
 const reactiveObj = ref(obj);
 
 console.log(field6);
+
+function importJSONEdit(obj) {
+  importJSON(obj).then(data => {
+    reactiveObj.value = MetaField.fromJSON(data);
+  });
+}
 </script>
 
 <template>
+  <task/>
 <!--1. Кнопка для удаления полей в редакторе
     2. Методы для экспорта/импорта файла в формате JSON-->
-
-
+<!--{{reactiveObj}}-->
   <div class="container">
-    <router-view v-model="reactiveObj"/>
+    <div>
+      <router-view v-model="reactiveObj"/>
+      <div class="controls">
+        <button @click="exportJSON(reactiveObj)">Экспорт JSON</button>
+
+        <label class="import-btn">
+          Импорт JSON
+          <input type="file" accept=".json" @change="importJSONEdit"/>
+        </label>
+      </div>
+    </div>
+
     <RenderView :obj="reactiveObj"/>
   </div>
 

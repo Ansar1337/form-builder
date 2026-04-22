@@ -1,73 +1,79 @@
 <script setup>
 import FieldNode from "./FieldNode.vue";
-import {onMounted, ref, useTemplateRef, watch} from "vue";
+import {nextTick, onMounted, ref, useTemplateRef, watch} from "vue";
+import copy from 'copy-to-clipboard';
+import xmlFormat from 'xml-formatter';
+import {download} from "../helpers/fileManager.js";
 
 const props = defineProps(["obj"]);
 
-/*const html = ref();*/
-
 const html = useTemplateRef("html");
+const innerHtml = ref('');
+const flag = ref(true);
 
-/*onMounted(()=>{
-  watch(()=>html.value.children, ()=>{
-    alert('!!!');
-  });
-});*/
-
-
-function download(filename, content, type) {
-  // превращаем строку в data: URL
-  // encodeURIComponent для спецсимволов которые могут сломать ссылку
-  const url = `data:${type};charset=utf-8,` + encodeURIComponent(content);
-  // создаем ссылку
-  const a = document.createElement("a");
-  a.href = url; // путь ссылки
-  a.download = filename; // название файла при скачивании
-  a.click(); // скачивание при клике
-}
+watch(props.obj, async () => {
+  await nextTick();
+  innerHtml.value = xmlFormat(html.value?.innerHTML);
+}, {
+  immediate: true
+});
 
 function exportHTML() {
-  download("form.html", html.value.innerHTML, "text/html");
+  download("form.html", innerHtml.value, "text/html");
 }
 
-function exportJSON() {
-  download("form.json", JSON.stringify(props.obj.toJSON(), null, 2), "application/json");
+/*async function changeFormat(obj) {
+  await nextTick();
+
+}*/
+//
+function updateClipboard(newClip) {
+  copy(newClip);
 }
 
-// TODO
-function importJSON(event) {
-  const file = event.target.files[0];
-
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const data = JSON.parse(e.target.result);
-    // как использовать newObj?
-    const newObj = props.obj.fromJSON(data);
-  };
-  reader.readAsText(file);
-}
 </script>
 
 <template>
   <!--  {{ html?.innerHTML }}-->
+  <!--  {{innerHtml}}-->
   <div class="render-attr" ref="html">
-    <FieldNode :field="obj"/>
+    <FieldNode v-if="flag" :field="obj"/>
+    <section v-else>
+      <pre>
+       {{ innerHtml }}
+      </pre>
+    </section>
   </div>
 
   <div class="controls">
     <button @click="exportHTML">Экспорт HTML</button>
-    <button @click="exportJSON">Экспорт JSON</button>
-
-    <label class="import-btn">
-      Импорт JSON
-      <input type="file" accept=".json" @change="importJSON" />
-    </label>
+    <button @click="flag = !flag">Change Format</button>
+    <button @click="updateClipboard(innerHtml)">Копировать</button>
   </div>
+
+
+  <!--1. Рендер
+      2. HTML-->
+
 </template>
 
 <style scoped>
 .render-attr {
   flex-grow: 1;
   border: 1px solid greenyellow;
+  max-width: 450px;
+  max-height: 450px;
+  overflow-y: auto;
 }
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+button {
+  width: 150px
+}
+
 </style>

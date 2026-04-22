@@ -1,17 +1,13 @@
 <script setup>
+import {computed} from "vue";
+
 const props = defineProps(["field"]);
 
-const children = props.field.getDynamicFields();
+const children = computed(()=>props.field.getDynamicFields());
 </script>
 
 <template>
   <div>
-    <!-- логика для рендера (v-if, v-else)
-        1. если "простое" поле то просто отрисовывем
-        2. если fieldset то нужно добавить рекурсию для отрисовки его вложенности
-        3. нужен маркер для fieldset, boolean, isFieldSet = child.type === "fieldset"-->
-    <!-- Простое поле -->
-
     <component v-if="['form', 'fieldset', 'select'].includes(field.type)" :is="field.type" v-bind="field.attributes">
       <legend v-if="field.type==='fieldset'">{{ field.name }}</legend>
       <section v-for="(child, key) in children" :key="key">
