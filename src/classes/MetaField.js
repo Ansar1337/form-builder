@@ -70,21 +70,21 @@ export class MetaField {
     }
 
     // JSON
-    toJSON() {
-        return {
-            name: this.name,
-            type: this.type,
-            attributes: this.attributes,
-            fieldTypes: this.fieldTypes,
-            fields: this.getDynamicFields().map(f => f.toJSON())
-        };
-    }
+    // toJSON() {
+    //     return {
+    //         name: this.name,
+    //         type: this.type,
+    //         attributes: this.attributes,
+    //         fieldTypes: this.fieldTypes,
+    //         fields: this.getDynamicFields().map(f => f.toJSON())
+    //     };
+    // }
 
     static fromJSON(data) {
         const field = new MetaField();
         field.attributes = data.attributes ?? {};
         field.fieldTypes = data.fieldTypes ?? [];
-        field.dynamicFields = (data.fields ?? []).map(f => MetaField.fromJSON(f));
+        field.dynamicFields = (data.dynamicFields ?? []).map(f => MetaField.fromJSON(f));
         return field;
     }
 }

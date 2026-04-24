@@ -59,7 +59,6 @@ section {
   flex-direction: column;
   gap: 4px;
   padding: 6px 0;
-  border-bottom: 1px solid #adb2da;
 }
 
 label {

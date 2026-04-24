@@ -139,7 +139,6 @@ function addField(type) {
     <!--Список динамических полей-->
 
     <fieldset v-if="fieldTypes.length > 0" class="df-list">
-      {{ fieldTypes }}
       <legend class="df-list-legend">Список Динамических полей</legend>
       <fieldset v-for="(item, key) in fields" :key="key" class="field field--dynamic">
         <button class="field-tag"

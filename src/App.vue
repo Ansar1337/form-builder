@@ -3,20 +3,35 @@
 import EditView from "./components/EditView.vue";
 import {MetaField} from "./classes/MetaField.js";
 import RenderView from "./components/RenderView.vue";
-import {ref} from "vue";
+import {onMounted, ref, watch} from "vue";
 import {exportJSON, importJSON} from "./helpers/fileManager.js";
 import Task from "./components/task.vue";
 
-const obj = new MetaField(["text", "number", "textarea", "radio", "checkbox", "select", "fieldset"]);
-obj.addAttribute("id", "id_123");
+/*const obj = new MetaField(["text", "number", "textarea", "radio", "checkbox", "select", "fieldset"]);
+obj.addAttribute("id", "form_id");
 obj.addAttribute("class", "");
 obj.addAttribute("action", "");
 obj.addAttribute("method", "get");
 obj.addAttribute("type", "form");
-obj.addAttribute("name", "unnamed");
+obj.addAttribute("name", "unnamed");*/
+
+const reactiveObj = ref({});
+
+function initDefaultObj() {
+  const newObj = new MetaField(["text", "number", "textarea", "radio", "checkbox", "select", "fieldset"]);
+
+  newObj.addAttribute("id", "form_id");
+  newObj.addAttribute("class", "");
+  newObj.addAttribute("action", "");
+  newObj.addAttribute("method", "get");
+  newObj.addAttribute("type", "form");
+  newObj.addAttribute("name", "unnamed");
+
+  return newObj;
+}
 
 //Fiedlset1
-const fieldSet1 = new MetaField(["text", "number", "textarea", "radio", "checkbox", "select", "fieldset"]);
+/*const fieldSet1 = new MetaField(["text", "number", "textarea", "radio", "checkbox", "select", "fieldset"]);
 fieldSet1.addAttribute("id", "id_000");
 fieldSet1.addAttribute("type", "fieldset");
 fieldSet1.addAttribute("name", "fs1");
@@ -96,24 +111,38 @@ option2.addAttribute("selected", "true");
 option2.addAttribute("value", "222");
 
 field6.addDynamicField(option1);
-field6.addDynamicField(option2);
-
-const reactiveObj = ref(obj);
-
-console.log(field6);
+field6.addDynamicField(option2);*/
 
 function importJSONEdit(obj) {
   importJSON(obj).then(data => {
     reactiveObj.value = MetaField.fromJSON(data);
   });
 }
+
+function reset() {
+  reactiveObj.value = initDefaultObj();
+}
+
+watch(reactiveObj, () => {
+      localStorage.setItem("form", JSON.stringify(reactiveObj.value));
+    },
+    {deep: true}
+);
+
+onMounted(() => {
+  const data = JSON.parse(localStorage.getItem("form"));
+  if (data) {
+    reactiveObj.value = MetaField.fromJSON(data);
+  } else {
+    reset();
+  }
+});
+
 </script>
 
 <template>
-  <task/>
-<!--1. Кнопка для удаления полей в редакторе
-    2. Методы для экспорта/импорта файла в формате JSON-->
-<!--{{reactiveObj}}-->
+  <!--1. Кнопка для удаления полей в редакторе
+      2. Методы для экспорта/импорта файла в формате JSON-->
   <div class="container">
     <div>
       <router-view v-model="reactiveObj"/>
@@ -124,6 +153,8 @@ function importJSONEdit(obj) {
           Импорт JSON
           <input type="file" accept=".json" @change="importJSONEdit"/>
         </label>
+
+        <button @click="reset">Сброс</button>
       </div>
     </div>
 
